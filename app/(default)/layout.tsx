@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import AOS from "aos";
 import "aos/dist/aos.css";
 
-import Footer from "@/components/ui/footer";
+import Footer from "@/components/ui/site-footer";
 
 export default function DefaultLayout({
   children,
@@ -19,7 +19,7 @@ export default function DefaultLayout({
       duration: 600,
       easing: "ease-out-sine",
     });
-  });
+  }, []);
 
   return (
     <>

@@ -9,7 +9,7 @@
 }
 
 @theme {
-  --font-inter: var(--font-inter), sans-serif;
+  --font-inter: "Segoe UI", Arial, sans-serif;
   --font-nacelle: var(--font-nacelle), sans-serif;
 
   --text-xs: 0.8125rem;
@@ -83,6 +83,10 @@
   color utility to any element that depends on these defaults.
 */
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
   *,
   ::after,
   ::before,
