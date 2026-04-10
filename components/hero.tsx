@@ -1,5 +1,6 @@
 import Image from "next/image";
 
+import HeroMetrics from "@/components/hero-metrics";
 import { heroMetrics, siteConfig } from "@/content/site";
 import HeroImage from "@/public/images/hero-image-01.jpg";
 
@@ -58,31 +59,19 @@ export default function Hero() {
             data-aos-delay={200}
           >
             <div className="relative overflow-hidden rounded-[inherit] bg-gray-950">
-              <Image
-                className="h-auto w-full opacity-55 grayscale"
-                src={HeroImage}
-                width={1104}
-                height={576}
-                priority
-                alt="MK Technologies enterprise technology delivery overview"
-              />
+              <div className="relative aspect-[4/3] w-full sm:aspect-[16/9]">
+                <Image
+                  className="object-cover opacity-55 grayscale"
+                  src={HeroImage}
+                  fill
+                  sizes="(max-width: 640px) 100vw, (max-width: 1280px) 90vw, 1104px"
+                  priority
+                  alt="MK Technologies enterprise technology delivery overview"
+                />
+              </div>
               <div className="absolute inset-0 bg-linear-to-t from-gray-950 via-gray-950/55 to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 p-6 md:p-8">
-                <div className="grid gap-4 md:grid-cols-3">
-                  {heroMetrics.map((metric) => (
-                    <div
-                      key={metric.label}
-                      className="rounded-2xl border border-gray-800/80 bg-gray-950/80 p-5 backdrop-blur-xs"
-                    >
-                      <div className="mb-2 font-nacelle text-2xl font-semibold text-gray-100">
-                        {metric.value}
-                      </div>
-                      <p className="text-sm text-indigo-200/65">
-                        {metric.label}
-                      </p>
-                    </div>
-                  ))}
-                </div>
+              <div className="absolute inset-x-0 bottom-0 p-4 sm:p-6 md:p-8">
+                <HeroMetrics metrics={heroMetrics} />
               </div>
             </div>
           </div>
