@@ -159,10 +159,17 @@ export default function ContactForm() {
   return (
     <>
       {recaptchaSiteKey && (
-        <Script
-          src={`https://www.google.com/recaptcha/api.js?render=${recaptchaSiteKey}`}
-          strategy="afterInteractive"
-        />
+        <>
+          <Script
+            src={`https://www.google.com/recaptcha/api.js?render=${recaptchaSiteKey}`}
+            strategy="afterInteractive"
+          />
+          <style
+            dangerouslySetInnerHTML={{
+              __html: `.grecaptcha-badge { visibility: hidden !important; }`,
+            }}
+          />
+        </>
       )}
 
       <form onSubmit={handleSubmit} noValidate className="space-y-5">
@@ -256,6 +263,30 @@ export default function ContactForm() {
       {isSubmitted && (
         <p className="rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">
           Thank you. Your enquiry has been sent successfully.
+        </p>
+      )}
+
+      {recaptchaSiteKey && (
+        <p className="text-center text-[0.6875rem] leading-relaxed text-indigo-200/45">
+          This site is protected by reCAPTCHA and the Google{" "}
+          <a
+            className="text-indigo-200/70 underline decoration-indigo-200/30 underline-offset-2 hover:text-indigo-200"
+            href="https://policies.google.com/privacy"
+            rel="noreferrer"
+            target="_blank"
+          >
+            Privacy Policy
+          </a>{" "}
+          and{" "}
+          <a
+            className="text-indigo-200/70 underline decoration-indigo-200/30 underline-offset-2 hover:text-indigo-200"
+            href="https://policies.google.com/terms"
+            rel="noreferrer"
+            target="_blank"
+          >
+            Terms of Service
+          </a>{" "}
+          apply.
         </p>
       )}
       </form>

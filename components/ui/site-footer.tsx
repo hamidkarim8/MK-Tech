@@ -48,11 +48,19 @@ export default function SiteFooter() {
                   {siteConfig.phone}
                 </a>
               </p>
+              <p>
+                <a
+                  className="transition hover:text-indigo-300"
+                  href={siteConfig.addressHref}
+                >
+                  {siteConfig.address}
+                </a>
+              </p>
             </div>
           </div>
 
           <div className="space-y-2">
-            <h3 className="text-sm font-medium text-gray-200">Navigation</h3>
+            <h3 className="text-sm font-medium text-gray-200">Menus</h3>
             <ul className="space-y-2 text-sm">
               {navigationLinks.map((link) => (
                 <li key={link.href}>

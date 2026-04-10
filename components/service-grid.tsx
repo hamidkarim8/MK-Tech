@@ -40,12 +40,13 @@ export default function ServiceGrid() {
             title="A complete IT services portfolio for modern organisations"
             description="MK Technologies provides the engineering and advisory capabilities required to launch new digital products, modernise existing systems, and improve operational continuity."
           />
-          <div className="flex justify-center pb-8 md:pb-12" data-aos="fade-up">
+          <div className="flex justify-center overflow-hidden pb-8 md:pb-12" data-aos="fade-up">
             <Image
-              className="max-w-none"
+              className="h-auto w-full max-w-full"
               src={FeaturesImage}
               width={1104}
               height={384}
+              sizes="(max-width: 640px) 100vw, (max-width: 1280px) 90vw, 1104px"
               alt="MK Technologies digital services presentation"
             />
           </div>
