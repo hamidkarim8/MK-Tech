@@ -2,10 +2,12 @@ export const siteConfig = {
   name: "MK Technologies",
   description:
     "MK Technologies delivers enterprise software development, web application development, mobile application development, system integration, digital platform development, and IT consultancy services.",
-  email: "contact@mktechnologies.example",
-  emailHref: "mailto:contact@mktechnologies.example",
-  phone: "+60 3-5555 0188",
-  phoneHref: "tel:+60355550188",
+  email: "management@mktechnologies.my",
+  emailHref: "mailto:management@mktechnologies.my",
+  phone: "+60 16-444 7516",
+  phoneHref: "tel:+60164447516",
+  address: "Kuala Lumpur, Malaysia",
+  addressHref: "https://www.google.com/maps/place/Kuala+Lumpur,+Malaysia",
 } as const;
 
 export const navigationLinks = [

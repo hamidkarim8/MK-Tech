@@ -47,6 +47,19 @@ export default function ContactUs() {
                     {siteConfig.phone}
                   </a>
                 </div>
+                <div>
+                  <p className="mb-1 text-sm font-medium text-gray-100">
+                    Address
+                  </p>
+                  <a
+                    className="transition-colors hover:text-indigo-300"
+                    href={siteConfig.addressHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {siteConfig.address}
+                  </a>
+                </div>
                 <div className="rounded-2xl border border-gray-800/80 bg-gray-950/60 p-5">
                   <p className="mb-2 font-medium text-gray-100">
                     Engagement focus
