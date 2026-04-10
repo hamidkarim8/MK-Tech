@@ -2,6 +2,7 @@
 
 import type { ChangeEvent, FormEvent } from "react";
 import { useState } from "react";
+import Script from "next/script";
 
 type ContactFields = {
   name: string;
@@ -18,11 +19,26 @@ const initialFields: ContactFields = {
 };
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const recaptchaSiteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
+
+declare global {
+  interface Window {
+    grecaptcha?: {
+      ready: (callback: () => void) => void;
+      execute: (
+        siteKey: string,
+        options: { action: string },
+      ) => Promise<string>;
+    };
+  }
+}
 
 export default function ContactForm() {
   const [fields, setFields] = useState<ContactFields>(initialFields);
   const [errors, setErrors] = useState<ContactErrors>({});
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const validate = () => {
     const nextErrors: ContactErrors = {};
@@ -44,6 +60,35 @@ export default function ContactForm() {
     return nextErrors;
   };
 
+  const getRecaptchaToken = async () => {
+    if (!recaptchaSiteKey) {
+      throw new Error(
+        "reCAPTCHA is not configured yet. Add NEXT_PUBLIC_RECAPTCHA_SITE_KEY.",
+      );
+    }
+
+    if (!window.grecaptcha) {
+      throw new Error(
+        "reCAPTCHA is still loading. Please wait a moment and try again.",
+      );
+    }
+
+    return new Promise<string>((resolve, reject) => {
+      window.grecaptcha?.ready(() => {
+        window.grecaptcha
+          ?.execute(recaptchaSiteKey, { action: "contact_form_submit" })
+          .then(resolve)
+          .catch(() => {
+            reject(
+              new Error(
+                "reCAPTCHA verification could not be completed. Please try again.",
+              ),
+            );
+          });
+      });
+    });
+  };
+
   const handleChange =
     (field: keyof ContactFields) =>
     (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -52,24 +97,75 @@ export default function ContactForm() {
       setFields((current) => ({ ...current, [field]: value }));
       setErrors((current) => ({ ...current, [field]: undefined }));
       setIsSubmitted(false);
+      setSubmitError(null);
     };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const nextErrors = validate();
     setErrors(nextErrors);
+    setSubmitError(null);
+    setIsSubmitted(false);
 
     if (Object.keys(nextErrors).length > 0) {
       return;
     }
 
-    setFields(initialFields);
-    setIsSubmitted(true);
+    try {
+      setIsSubmitting(true);
+      const recaptchaToken = await getRecaptchaToken();
+
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          ...fields,
+          recaptchaToken,
+        }),
+      });
+
+      const result = (await response.json()) as {
+        message?: string;
+        fieldErrors?: ContactErrors;
+      };
+
+      if (!response.ok) {
+        if (result.fieldErrors) {
+          setErrors(result.fieldErrors);
+        }
+
+        setSubmitError(
+          result.message ?? "We could not send your message right now.",
+        );
+        return;
+      }
+
+      setFields(initialFields);
+      setIsSubmitted(true);
+    } catch (error) {
+      setSubmitError(
+        error instanceof Error
+          ? error.message
+          : "We could not send your message right now.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-5">
+    <>
+      {recaptchaSiteKey && (
+        <Script
+          src={`https://www.google.com/recaptcha/api.js?render=${recaptchaSiteKey}`}
+          strategy="afterInteractive"
+        />
+      )}
+
+      <form onSubmit={handleSubmit} noValidate className="space-y-5">
       <div>
         <label
           className="mb-1 block text-sm font-medium text-indigo-200/65"
@@ -144,15 +240,25 @@ export default function ContactForm() {
         )}
       </div>
 
-      <button className="btn w-full bg-linear-to-t from-indigo-600 to-indigo-500 bg-[length:100%_100%] bg-[bottom] text-white shadow-[inset_0px_1px_0px_0px_--theme(--color-white/.16)] hover:bg-[length:100%_150%]">
-        Submit
+      <button
+        disabled={isSubmitting}
+        className="btn w-full bg-linear-to-t from-indigo-600 to-indigo-500 bg-[length:100%_100%] bg-[bottom] text-white shadow-[inset_0px_1px_0px_0px_--theme(--color-white/.16)] hover:bg-[length:100%_150%] disabled:cursor-not-allowed disabled:opacity-70"
+      >
+        {isSubmitting ? "Sending..." : "Submit"}
       </button>
+
+      {submitError && (
+        <p className="rounded-lg border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
+          {submitError}
+        </p>
+      )}
 
       {isSubmitted && (
         <p className="rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">
-          Thank you. Your enquiry has been captured successfully.
+          Thank you. Your enquiry has been sent successfully.
         </p>
       )}
-    </form>
+      </form>
+    </>
   );
 }
