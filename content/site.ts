@@ -4,10 +4,11 @@ export const siteConfig = {
     "MK Technologies delivers enterprise software development, web application development, mobile application development, system integration, digital platform development, and IT consultancy services.",
   email: "management@mktechnologies.my",
   emailHref: "mailto:management@mktechnologies.my",
-  phone: "+60 16-444 7516",
-  phoneHref: "tel:+60164447516",
+  phone: "+60 16-635 4563",
+  phoneHref: "tel:+60166354563",
   address: "Kuala Lumpur, Malaysia",
   addressHref: "https://www.google.com/maps/place/Kuala+Lumpur,+Malaysia",
+  companyRegistrationNumber: "202603093151 (003839732-K)"
 } as const;
 
 export const navigationLinks = [

@@ -31,6 +31,9 @@ export default function SiteFooter() {
               engineering, platform delivery, system integration, and
               technology consultancy.
             </p>
+            <p className="max-w-md text-sm text-indigo-200/65">
+              {siteConfig.companyRegistrationNumber}
+            </p>
             <div className="space-y-2 text-sm text-indigo-200/65">
               <p>
                 <a
